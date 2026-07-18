@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#101317" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Money Cockpit" />
+  <meta name="description" content="A private, local-first money dashboard for CBA CSV imports." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>Money Cockpit</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">PRIVATE MONEY DASHBOARD</p>
+        <h1>Money Cockpit</h1>
+      </div>
+      <button id="privacyBadge" class="privacy-badge" type="button" aria-label="View privacy information">
+        <span class="privacy-dot"></span>
+        Local only
+      </button>
+    </header>
+
+    <main>
+      <section class="hero-card" aria-labelledby="safeSpendTitle">
+        <div class="hero-topline">
+          <div>
+            <p id="safeSpendTitle" class="hero-label">Safe to spend</p>
+            <p id="safeSpendAmount" class="hero-amount">$0.00</p>
+          </div>
+          <div id="heroStatus" class="status-pill">Set up required</div>
+        </div>
+        <p id="safeSpendSubtitle" class="hero-subtitle">Import your setup file or add an account to begin.</p>
+
+        <div class="hero-breakdown">
+          <div>
+            <span>Cash before payday</span>
+            <strong id="cashBeforePayday">$0.00</strong>
+          </div>
+          <div>
+            <span>Card committed</span>
+            <strong id="cardCommitted">$0.00</strong>
+          </div>
+          <div>
+            <span>Bills before payday</span>
+            <strong id="billsBeforePayday">$0.00</strong>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <button id="quickImportBtn" class="primary-btn" type="button">Import CBA CSV</button>
+          <button id="quickBalanceBtn" class="secondary-btn" type="button">Update balances</button>
+        </div>
+      </section>
+
+      <nav class="tabbar" aria-label="Main sections">
+        <button class="tab-btn active" data-tab="overview" type="button">Overview</button>
+        <button class="tab-btn" data-tab="spending" type="button">Spending</button>
+        <button class="tab-btn" data-tab="bills" type="button">Bills</button>
+        <button class="tab-btn" data-tab="data" type="button">Data</button>
+      </nav>
+
+      <section id="tab-overview" class="tab-panel active">
+        <div class="metric-grid">
+          <article class="metric-card">
+            <span>Everyday account</span>
+            <strong id="metricEveryday">$0.00</strong>
+            <small id="metricEverydayMeta">No spending account selected</small>
+          </article>
+          <article class="metric-card">
+            <span>Total cash</span>
+            <strong id="metricCash">$0.00</strong>
+            <small>Cash and savings accounts</small>
+          </article>
+          <article class="metric-card">
+            <span>Net liquid</span>
+            <strong id="metricLiquid">$0.00</strong>
+            <small>Cash less card commitments</small>
+          </article>
+          <article class="metric-card">
+            <span>Listed debt</span>
+            <strong id="metricDebt">$0.00</strong>
+            <small>Credit cards and loans</small>
+          </article>
+        </div>
+
+        <section class="section-card">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">PAY CYCLE</p>
+              <h2 id="paydayHeading">Next payday</h2>
+            </div>
+            <button id="editPaydayBtn" class="text-btn" type="button">Edit</button>
+          </div>
+          <div class="pay-cycle-row">
+            <div class="pay-cycle-copy">
+              <strong id="nextPaydayDate">Not set</strong>
+              <span id="daysToPayday">Add your payday settings</span>
+            </div>
+            <div class="pay-progress-track" aria-hidden="true">
+              <div id="payProgressFill" class="pay-progress-fill"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-card">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">UPCOMING</p>
+              <h2>Bills before payday</h2>
+            </div>
+            <button class="text-btn" type="button" data-go-tab="bills">Manage</button>
+          </div>
+          <div id="upcomingBillsList" class="list-stack empty-state">
+            No upcoming bills yet.
+          </div>
+        </section>
+
+        <section class="section-card">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">ACCOUNTS</p>
+              <h2>Your money map</h2>
+            </div>
+            <button id="overviewAddAccountBtn" class="text-btn" type="button">Add</button>
+          </div>
+          <div id="accountsOverview" class="account-list empty-state">No accounts added yet.</div>
+        </section>
+      </section>
+
+      <section id="tab-spending" class="tab-panel">
+        <section class="section-card">
+          <div class="section-heading spending-heading">
+            <div>
+              <p class="section-kicker">SPENDING VIEW</p>
+              <h2 id="spendingTotal">$0.00 spent</h2>
+            </div>
+            <select id="spendingRange" class="compact-select" aria-label="Spending period">
+              <option value="30">30 days</option>
+              <option value="60">60 days</option>
+              <option value="90" selected>90 days</option>
+              <option value="all">All data</option>
+            </select>
+          </div>
+          <p id="spendingMeta" class="section-note">Import transactions to see category trends.</p>
+          <div id="categoryBars" class="bar-list empty-state">No categorised spending yet.</div>
+        </section>
+
+        <section class="section-card">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">MERCHANTS</p>
+              <h2>Top spending</h2>
+            </div>
+          </div>
+          <div id="merchantList" class="list-stack empty-state">No merchant data yet.</div>
+        </section>
+
+        <section class="section-card">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">REVIEW QUEUE</p>
+              <h2>Needs a human eyeball</h2>
+            </div>
+            <span id="reviewCountBadge" class="count-badge">0</span>
+          </div>
+          <p class="section-note">Afterpay and unknown merchants stay here until you choose a category.</p>
+          <div id="reviewTransactions" class="review-list empty-state">Nothing waiting for review.</div>
+        </section>
+      </section>
+
+      <section id="tab-bills" class="tab-panel">
+        <section class="section-card">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">RECURRING</p>
+              <h2>Bill calendar</h2>
+            </div>
+            <button id="addBillBtn" class="primary-mini-btn" type="button">Add bill</button>
+          </div>
+          <p class="section-note">The dashboard automatically advances weekly, fortnightly, monthly and annual bills.</p>
+          <div id="billList" class="bill-list empty-state">No bills added yet.</div>
+        </section>
+      </section>
+
+      <section id="tab-data" class="tab-panel">
+        <section class="section-card">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">IMPORT</p>
+              <h2>Bring in CBA transactions</h2>
+            </div>
+          </div>
+          <p class="section-note">Choose one or more CBA CSV files. You will assign each file to an account before anything is imported.</p>
+          <button id="dataImportBtn" class="primary-btn full-width" type="button">Choose CBA CSV files</button>
+          <div id="importSummary" class="inline-message hidden"></div>
+        </section>
+
+        <section class="section-card">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">ACCOUNTS</p>
+              <h2>Balances and roles</h2>
+            </div>
+            <button id="dataAddAccountBtn" class="text-btn" type="button">Add account</button>
+          </div>
+          <div id="accountManager" class="account-manager empty-state">No accounts added yet.</div>
+        </section>
+
+        <section class="section-card">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">BACKUP</p>
+              <h2>Portable and private</h2>
+            </div>
+          </div>
+          <p class="section-note">Export a backup regularly. Safari may clear website storage if an iPhone runs extremely low on space.</p>
+          <div class="button-grid">
+            <button id="exportBackupBtn" class="secondary-btn" type="button">Export backup</button>
+            <button id="restoreBackupBtn" class="secondary-btn" type="button">Restore / setup file</button>
+            <button id="clearDataBtn" class="danger-btn" type="button">Erase local data</button>
+          </div>
+          <input id="restoreFileInput" type="file" accept="application/json,.json" hidden />
+        </section>
+
+        <section class="section-card privacy-card">
+          <div class="privacy-icon">⌁</div>
+          <div>
+            <h2>Your bank login never enters this app</h2>
+            <p>CSV files are processed in your browser. Data stays in this browser’s local storage unless you export a backup yourself.</p>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer-note">
+      <span id="lastUpdatedText">No snapshot loaded</span>
+      <span>•</span>
+      <span>Not financial advice</span>
+    </footer>
+  </div>
+
+  <input id="csvFileInput" type="file" accept="text/csv,.csv" multiple hidden />
+
+  <div id="modalBackdrop" class="modal-backdrop hidden" role="presentation"></div>
+
+  <dialog id="importModal" class="app-modal">
+    <form method="dialog" class="modal-shell" id="importForm">
+      <div class="modal-header">
+        <div>
+          <p class="section-kicker">CSV IMPORT</p>
+          <h2>Assign each file</h2>
+        </div>
+        <button class="icon-btn" value="cancel" type="submit" aria-label="Close">×</button>
+      </div>
+      <p class="modal-note">Nothing is uploaded anywhere. The importer reads the file locally on this device.</p>
+      <div id="importFileAssignments" class="import-assignments"></div>
+      <div class="modal-actions">
+        <button class="secondary-btn" value="cancel" type="submit">Cancel</button>
+        <button id="confirmImportBtn" class="primary-btn" value="default" type="button">Import files</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="accountModal" class="app-modal">
+    <form method="dialog" class="modal-shell" id="accountForm">
+      <div class="modal-header">
+        <div>
+          <p class="section-kicker">ACCOUNT</p>
+          <h2 id="accountModalTitle">Add account</h2>
+        </div>
+        <button class="icon-btn" value="cancel" type="submit" aria-label="Close">×</button>
+      </div>
+      <input id="accountEditId" type="hidden" />
+      <label class="field-label">
+        Account name
+        <input id="accountName" class="field-input" type="text" required maxlength="50" placeholder="Everyday account" />
+      </label>
+      <div class="field-grid">
+        <label class="field-label">
+          Type
+          <select id="accountType" class="field-input">
+            <option value="transaction">Transaction</option>
+            <option value="savings">Savings</option>
+            <option value="credit">Credit card</option>
+            <option value="loan">Loan</option>
+          </select>
+        </label>
+        <label class="field-label">
+          Last four digits
+          <input id="accountLast4" class="field-input" type="text" inputmode="numeric" maxlength="4" placeholder="1428" />
+        </label>
+      </div>
+      <div class="field-grid">
+        <label class="field-label">
+          <span id="balanceFieldLabel">Balance</span>
+          <input id="accountBalance" class="field-input" type="number" step="0.01" inputmode="decimal" value="0" />
+        </label>
+        <label id="pendingFieldWrap" class="field-label hidden">
+          Pending
+          <input id="accountPending" class="field-input" type="number" step="0.01" inputmode="decimal" value="0" />
+        </label>
+      </div>
+      <label id="creditLimitFieldWrap" class="field-label hidden">
+        Credit limit
+        <input id="accountCreditLimit" class="field-input" type="number" step="0.01" inputmode="decimal" value="0" />
+      </label>
+      <label class="toggle-row">
+        <input id="accountSpendingToggle" type="checkbox" />
+        <span>
+          <strong>Use for safe-to-spend</strong>
+          <small>Usually your everyday transaction account.</small>
+        </span>
+      </label>
+      <label class="toggle-row">
+        <input id="accountReserveToggle" type="checkbox" />
+        <span>
+          <strong>Protected savings</strong>
+          <small>Show in total cash, but do not treat it as everyday spending money.</small>
+        </span>
+      </label>
+      <div class="modal-actions">
+        <button class="secondary-btn" value="cancel" type="submit">Cancel</button>
+        <button id="saveAccountBtn" class="primary-btn" value="default" type="button">Save account</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="balanceModal" class="app-modal">
+    <form method="dialog" class="modal-shell">
+      <div class="modal-header">
+        <div>
+          <p class="section-kicker">CURRENT SNAPSHOT</p>
+          <h2>Update balances</h2>
+        </div>
+        <button class="icon-btn" value="cancel" type="submit" aria-label="Close">×</button>
+      </div>
+      <p class="modal-note">Enter positive amounts owing for credit cards and loans.</p>
+      <div id="balanceEditor" class="balance-editor"></div>
+      <div class="modal-actions">
+        <button class="secondary-btn" value="cancel" type="submit">Cancel</button>
+        <button id="saveBalancesBtn" class="primary-btn" value="default" type="button">Save balances</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="billModal" class="app-modal">
+    <form method="dialog" class="modal-shell" id="billForm">
+      <div class="modal-header">
+        <div>
+          <p class="section-kicker">BILL</p>
+          <h2 id="billModalTitle">Add recurring bill</h2>
+        </div>
+        <button class="icon-btn" value="cancel" type="submit" aria-label="Close">×</button>
+      </div>
+      <input id="billEditId" type="hidden" />
+      <label class="field-label">
+        Name
+        <input id="billName" class="field-input" type="text" maxlength="60" placeholder="AHM health insurance" required />
+      </label>
+      <div class="field-grid">
+        <label class="field-label">
+          Amount
+          <input id="billAmount" class="field-input" type="number" step="0.01" inputmode="decimal" value="0" />
+        </label>
+        <label class="field-label">
+          Frequency
+          <select id="billFrequency" class="field-input">
+            <option value="weekly">Weekly</option>
+            <option value="fortnightly">Fortnightly</option>
+            <option value="monthly">Monthly</option>
+            <option value="annual">Annual</option>
+            <option value="once">Once</option>
+          </select>
+        </label>
+      </div>
+      <label class="field-label">
+        A known due date
+        <input id="billAnchorDate" class="field-input" type="date" />
+      </label>
+      <label class="field-label">
+        Category
+        <select id="billCategory" class="field-input"></select>
+      </label>
+      <label class="toggle-row">
+        <input id="billEnabled" type="checkbox" checked />
+        <span>
+          <strong>Include in forecasts</strong>
+          <small>Turn off without deleting the bill.</small>
+        </span>
+      </label>
+      <div class="modal-actions">
+        <button class="secondary-btn" value="cancel" type="submit">Cancel</button>
+        <button id="saveBillBtn" class="primary-btn" value="default" type="button">Save bill</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="paydayModal" class="app-modal">
+    <form method="dialog" class="modal-shell">
+      <div class="modal-header">
+        <div>
+          <p class="section-kicker">PAY CYCLE</p>
+          <h2>Payday settings</h2>
+        </div>
+        <button class="icon-btn" value="cancel" type="submit" aria-label="Close">×</button>
+      </div>
+      <label class="field-label">
+        A known payday
+        <input id="paydayAnchor" class="field-input" type="date" />
+      </label>
+      <div class="field-grid">
+        <label class="field-label">
+          Frequency
+          <select id="paydayFrequency" class="field-input">
+            <option value="weekly">Weekly</option>
+            <option value="fortnightly">Fortnightly</option>
+            <option value="monthly">Monthly</option>
+          </select>
+        </label>
+        <label class="field-label">
+          Average pay
+          <input id="averagePay" class="field-input" type="number" step="0.01" inputmode="decimal" value="0" />
+        </label>
+      </div>
+      <label class="field-label">
+        Safety buffer
+        <input id="safetyBuffer" class="field-input" type="number" step="0.01" inputmode="decimal" value="0" />
+        <small class="field-help">Extra money the app always keeps out of the safe-to-spend figure.</small>
+      </label>
+      <div class="modal-actions">
+        <button class="secondary-btn" value="cancel" type="submit">Cancel</button>
+        <button id="savePaydayBtn" class="primary-btn" value="default" type="button">Save settings</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="privacyModal" class="app-modal">
+    <form method="dialog" class="modal-shell">
+      <div class="modal-header">
+        <div>
+          <p class="section-kicker">PRIVACY</p>
+          <h2>Local-first by design</h2>
+        </div>
+        <button class="icon-btn" value="cancel" type="submit" aria-label="Close">×</button>
+      </div>
+      <div class="privacy-copy">
+        <p>This app has no server connection, analytics service, bank integration or account login.</p>
+        <p>CBA CSV files are parsed inside your browser. The resulting data is stored locally on this device under this website’s storage.</p>
+        <p>Anyone with access to this unlocked iPhone and the app may be able to view the dashboard. Export a backup, store it safely, and avoid publishing any backup or CSV file with the public app code.</p>
+      </div>
+      <div class="modal-actions single-action">
+        <button class="primary-btn" value="cancel" type="submit">Got it</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

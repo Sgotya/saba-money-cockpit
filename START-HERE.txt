@@ -1,0 +1,14 @@
+MONEY COCKPIT — START HERE
+
+1. Keep the private setup JSON separate from the public app folder.
+2. Publish the app folder using GitHub Pages (see DEPLOY-IPHONE.md).
+3. Open the published address in Safari on the iPhone.
+4. Tap Share > Add to Home Screen.
+5. Open the new Money Cockpit icon.
+6. Go to Data > Restore / setup file.
+7. Select Saba-Money-Cockpit-PRIVATE-Setup.json from Files.
+8. Go to Data > Choose CBA CSV files to import transaction history.
+9. Assign each CSV to the correct account before importing.
+10. Use Update balances whenever the Mastercard posted or pending amount changes.
+
+Never upload the private setup JSON, bank CSVs or exported backups to a public GitHub repository.
